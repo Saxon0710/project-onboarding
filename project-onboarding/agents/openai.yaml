@@ -1,0 +1,4 @@
+interface:
+  display_name: "新项目快速上手"
+  short_description: "从源码梳理架构、技术栈、启动方式、功能清单和操作步骤，追踪核心业务流程"
+  default_prompt: "用 $project-onboarding 分析当前仓库，用中文给出上手指南、架构图、技术栈和功能使用清单，注明证据和验证状态。"
