@@ -1,4 +1,4 @@
 interface:
-  display_name: "新项目快速上手"
-  short_description: "从源码梳理架构、技术栈、启动方式、功能清单和操作步骤，追踪核心业务流程"
-  default_prompt: "用 $project-onboarding 分析当前仓库，用中文给出上手指南、架构图、技术栈和功能使用清单，注明证据和验证状态。"
+  display_name: "新项目快速上手 · Project Onboarding"
+  short_description: "项目架构、技术栈与功能清单 · Architecture, stack and feature guide"
+  default_prompt: "用 $project-onboarding 梳理当前项目的架构、技术栈及功能用法。 / Map the architecture, stack and feature usage of this repository."

@@ -6,6 +6,8 @@
 
 在 Skill 的 `references/demo` 目录执行下列命令。使用 Python 3.6 及以上版本，无需联网、安装依赖或准备数据库。第三条命令预期会被拒绝，四条可单独运行。
 
+如果系统只有 `python3`，请将每条命令开头的 `python` 替换为 `python3`。
+
 ```shell
 python catalog.py find dune
 python catalog.py find unknown
@@ -41,14 +43,14 @@ flowchart LR
 
 ### 验证记录
 
-本次在 Windows、Python 3.13.7 下运行。下表省略相同的 `python catalog.py` 前缀。
+本次在 Windows、Python 3.13.7 下运行。
 
-| 功能 | 参数 | 预期 | 实际观察 | 结论 |
-| --- | --- | --- | --- | --- |
-| F01 | `find dune` | 忽略大小写，匹配 Dune | `B01 Dune`，退出码 0 | 命中通过 |
-| F01 | `find unknown` | 无匹配提示 | `No matches`，退出码 0 | 空结果通过 |
-| F02 | `export dune` | 默认拒绝导出 | 标准错误含 `export disabled`，退出码 2 | 限制生效 |
-| F02 | `export dune --enable-export` | 输出匹配项 | `{"B01": "Dune"}`，退出码 0 | 开启后通过 |
+| 功能编号 | 环境与前置条件 | 操作或命令 | 预期 | 实际观察 | 结论 |
+| --- | --- | --- | --- | --- | --- |
+| F01 | `references/demo` | `python catalog.py find dune` | 忽略大小写，匹配 Dune | `B01 Dune`，退出码 0 | 命中通过 |
+| F01 | `references/demo` | `python catalog.py find unknown` | 无匹配提示 | `No matches`，退出码 0 | 空结果通过 |
+| F02 | `references/demo` | `python catalog.py export dune` | 默认拒绝导出 | 标准错误含 `export disabled`，退出码 2 | 限制生效 |
+| F02 | `references/demo` | `python catalog.py export dune --enable-export` | 输出匹配项 | `{"B01": "Dune"}`，退出码 0 | 开启后通过 |
 
 **覆盖范围**　`main` 注册了两个业务动作，对应两项功能。开关只改变导出条件，未另计功能。内置帮助和无效参数未计入业务清单。四次实测只覆盖表中输入。
 
