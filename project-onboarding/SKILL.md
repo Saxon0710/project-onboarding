@@ -1,7 +1,7 @@
 ---
 name: project-onboarding
 metadata:
-  version: "1.0.2"
+  version: "1.1.0"
 description: 默认只读分析仓库，生成中文上手文档，涵盖架构、技术栈、功能清单和使用流程。适用于“快速上手新项目”“读懂仓库”“项目交接”“有哪些功能、从哪里用”。Use for codebase onboarding, repository walkthroughs, architecture and stack overviews, feature inventories and usage guides. English or bilingual output on request. Skip the full workflow for isolated bugs or single functions.
 ---
 
@@ -49,7 +49,7 @@ description: 默认只读分析仓库，生成中文上手文档，涵盖架构�
 ## 组织交付
 
 1. **一页速览**。三句话说明项目用途、使用者和优先了解的功能，紧接着给出无需安装或启动的最短阅读路径。
-2. **架构与技术栈**。默认用 Mermaid 或文本图画出实际模块，以动词标明依赖方向和数据去向，区分进程内模块与独立服务。用户要求交互图且可用时调用 `$archify`。附“技术｜版本依据｜实际用途｜证据位置”表。
+2. **架构与技术栈**。默认用 Mermaid 或文本图画出实际模块，以动词标明依赖方向和数据去向，区分进程内模块与独立服务。用户要求交互图且已安装 archify 技能时调用它，调用写法按当前客户端而定；没有安装时继续用 Mermaid 或文本图。附“技术｜版本依据｜实际用途｜证据位置”表。
 3. **功能使用清单**。先列常用功能和条件，再列受限项、待确认项及覆盖说明。面向非开发者时把源码索引放在操作说明后。
 4. **跟读一条业务流程**。沿上述实例给出带证据的调用链，指出读代码的起点、修改该行为应看哪里、如何验证改动。最后列出实际运行的检查、未解决项与下一步复核方法。
 

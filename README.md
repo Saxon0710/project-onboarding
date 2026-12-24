@@ -1,12 +1,12 @@
-# 新项目快速上手 · Project Onboarding v1.0.2
+# 新项目快速上手 · Project Onboarding v1.1.0
 
 简体中文 · [English](README.en.md)
 
-这个 Codex Skill 默认只读分析仓库，生成中文 Markdown 上手文档。先从一项核心操作入手，再查看系统架构、技术栈、功能清单和关键调用链。
+这是一个遵循 Agent Skills 开放标准的技能，可用于 Codex、ChatGPT 桌面应用、ZCode、DeepSeek Harness 和 Claude Code。它默认只读分析仓库，生成中文 Markdown 上手文档。先从一项核心操作入手，再查看系统架构、技术栈、功能清单和关键调用链。
 
 ## 快速使用
 
-在目标项目中新开 Codex 会话，选择一条请求。
+在目标项目中新建会话，选择一条请求。下面的示例采用 `$技能名` 写法，适用于 Codex 和 ZCode。其他客户端的调用方式见[安装](#安装)一节的表格。
 
 ```text
 $project-onboarding 帮我用一屏读懂当前项目，列出第一次运行的步骤、成功标志和最先要读的文件。
@@ -22,18 +22,34 @@ $project-onboarding 请生成中英双语的上手指南和完整功能清单，
 
 默认输出中文。需要英文或双语时请明确指定。菜单原文、命令、API、代码标识和实际输出保持原样。双语文件可使用 `ONBOARDING.zh-CN.md` 和 `ONBOARDING.en.md` 等文件名。
 
-## 安装双语版
+## 安装
 
 [下载 main 分支 ZIP](https://github.com/Saxon0710/project-onboarding/archive/refs/heads/main.zip) 并解压，或运行 `git clone https://github.com/Saxon0710/project-onboarding.git`。v1.0.0 的 Release 附件为中文旧版。
 
-把包内包含 [SKILL.md](project-onboarding/SKILL.md) 的 `project-onboarding` 目录复制到 Codex 的技能目录。已有同名目录时，先备份本地修改。安装后检查路径。
+把包内包含 [SKILL.md](project-onboarding/SKILL.md) 的 `project-onboarding` 目录放进所用客户端的技能目录。已有同名目录时，先备份本地修改。下表中 `~` 代表用户主目录。
 
-| 系统 | 默认文件位置 |
-| --- | --- |
-| Windows | `%USERPROFILE%\.codex\skills\project-onboarding\SKILL.md` |
-| macOS、Linux | `~/.codex/skills/project-onboarding/SKILL.md` |
+| 客户端 | 技能目录 | 调用方式 |
+| --- | --- | --- |
+| Codex CLI / IDE | `~/.agents/skills`，或项目里的 `.agents/skills` | 输入 `$project-onboarding`，或用 `/skills` 选择 |
+| ChatGPT 桌面应用 | 文档没有说明独立技能读取哪些本地目录 | 输入 `@` 后选择技能 |
+| ZCode | `~/.zcode/skills`，新版本同时兼容 `.agents/skills` | 输入 `$project-onboarding`，`/` 菜单里也有技能分组 |
+| DeepSeek Harness | `~/.agents/skills`，或优先级更高的 `~/.dsh/skills` | 在请求里直接点名技能，由 Agent 加载 |
+| Claude Code | `~/.claude/skills`，或项目里的 `.claude/skills` | 输入 `/project-onboarding` |
 
-若配置了 `CODEX_HOME`，使用其下的 `skills` 目录。重新打开会话后调用。WSL 内运行的原生 Linux 客户端使用 Linux 用户目录。
+**只保留一份目录**　把它放在 `~/.agents/skills`，Codex 和 DeepSeek Harness 能直接读取。ZCode 和 Claude Code 在各自的技能目录里建一个指向它的目录链接即可。DeepSeek Harness 也可以通过配置项 `customSkillDirs` 追加目录。
+
+Windows 上可以用下面的命令建立目录联接。删除链接时对链接路径执行 `rmdir`，这样只移除链接，不动它指向的目录。
+
+```bat
+mkdir "%USERPROFILE%\.zcode\skills" 2>nul
+mklink /J "%USERPROFILE%\.zcode\skills\project-onboarding" "%USERPROFILE%\.agents\skills\project-onboarding"
+mkdir "%USERPROFILE%\.claude\skills" 2>nul
+mklink /J "%USERPROFILE%\.claude\skills\project-onboarding" "%USERPROFILE%\.agents\skills\project-onboarding"
+```
+
+Codex 不合并同名技能。同一个技能不要同时放进 `~/.codex/skills` 和 `~/.agents/skills`，否则选择器里会出现两个。
+
+上表的目录和调用方式取自各客户端的文档。DeepSeek Harness 已在一台 Windows 机器上确认能自动发现并加载本技能，其余客户端的加载情况尚未实测。
 
 ## 历史版本的系统验证范围
 
