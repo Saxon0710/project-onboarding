@@ -30,6 +30,7 @@ text{font-family:${SANS};fill:${INK}}
 .t-node{font-size:13px;font-weight:600;text-anchor:middle}
 .t-sub{font-size:11px;font-family:${MONO};fill:${MUTED};text-anchor:middle}
 .t-edge{font-size:11px;font-family:${MONO};text-anchor:middle;fill:${MUTED}}
+.t-edge-start{font-size:11px;font-family:${MONO};text-anchor:start;fill:${MUTED}}
 .t-group{font-size:11px;font-weight:600}
 .t-legend{font-size:11px;fill:${MUTED}}
 .t-part{font-size:13px;font-weight:600;text-anchor:middle}
@@ -52,10 +53,15 @@ const labelOn = (x, y, text, w) =>
   `<rect x="${r(x - w / 2 - 4)}" y="${r(y - 10)}" width="${r(w + 8)}" height="15" rx="3" fill="${BG}"/>` +
   `<text x="${r(x)}" y="${r(y + 1)}" class="t-edge">${esc(text)}</text>`;
 
+// A label placed beside a vertical line, to the right of it, so that the line stays whole.
+const labelBeside = (x, y, text, w) =>
+  `<rect x="${r(x + 3)}" y="${r(y - 10)}" width="${r(w + 6)}" height="15" rx="3" fill="${BG}"/>` +
+  `<text x="${r(x + 7)}" y="${r(y + 1)}" class="t-edge-start">${esc(text)}</text>`;
+
 // ---------------------------------------------------------------- architecture
 function renderArchitecture(spec) {
   const issues = [];
-  const PAD_X = 48, TITLE_H = 56, NODE_H = 62, ROW_GAP = 40, COL_GAP = 176, TRUNK = 0.62, MIN_W = 128, LEGEND_H = 46;
+  const PAD_X = 48, TITLE_H = 56, NODE_H = 62, ROW_GAP = 48, COL_GAP = 176, TRUNK = 0.62, MIN_W = 128, LEGEND_H = 46;
   const byId = new Map(spec.nodes.map((n) => [n.id, n]));
   for (const e of spec.edges) for (const id of [e.from, e.to]) if (!byId.has(id)) issues.push(`unknown node in edge: ${id}`);
 
@@ -69,7 +75,9 @@ function renderArchitecture(spec) {
   let W = cx - COL_GAP + PAD_X;
 
   const layerOf = (id) => byId.get(id).layer;
-  const isLane = (e) => Math.abs(layerOf(e.to) - layerOf(e.from)) !== 1;
+  // Adjacent columns get right-angle routes; nodes in one column get a vertical line;
+  // only edges that skip a column or go backwards travel through a lane above the diagram.
+  const isLane = (e) => Math.abs(layerOf(e.to) - layerOf(e.from)) > 1;
   const lanes = spec.edges.filter(isLane).sort((a, b) => layerOf(a.from) - layerOf(b.from));
   const LANE_H = lanes.length ? 24 + lanes.length * 18 : 0;
   const top = TITLE_H + LANE_H + 8;
@@ -162,12 +170,29 @@ function renderArchitecture(spec) {
       if (n.id !== e.to && p.col === pos.get(e.to).col && e.tx > p.x && e.tx < p.x + p.w && p.y > e.laneY && p.y < e.ty) issues.push(`lane to ${e.to} passes through ${n.id}`);
     }
   }
+  for (const e of adj) {
+    if (!e.vert) continue;
+    const s = pos.get(e.from), t = pos.get(e.to);
+    const [yTop, yBottom] = s.cy < t.cy ? [s.y + s.h, t.y] : [t.y + t.h, s.y];
+    for (const n of spec.nodes) {
+      const p = pos.get(n.id);
+      if (n.id !== e.from && n.id !== e.to && p.col === s.col && p.y < yBottom && p.y + p.h > yTop) issues.push(`vertical edge ${e.from} to ${e.to} passes through ${n.id}`);
+    }
+  }
 
   for (const g of groups) W = Math.max(W, g.rect.r + 16);
   // The legend sits below every group box, never on its border.
   const legendTop = Math.max(top + contentH, ...groups.map((g) => g.rect.b)) + 10;
   const H = legendTop + LEGEND_H + 6;
 
+  // Edge labels are recorded so that a collision with a group label can be reported.
+  const labelBoxes = [];
+  const putLabel = (x, y, text, w, beside = false) => {
+    labelBoxes.push(beside
+      ? { text, x0: x + 3, x1: x + 9 + w, y0: y - 10, y1: y + 5 }
+      : { text, x0: x - w / 2 - 4, x1: x + w / 2 + 4, y0: y - 10, y1: y + 5 });
+    return beside ? labelBeside(x, y, text, w) : labelOn(x, y, text, w);
+  };
   const out = [];
   for (const g of [...groups].sort((a, b) => (b.rect.r - b.rect.x) * (b.rect.b - b.rect.y) - (a.rect.r - a.rect.x) * (a.rect.b - a.rect.y))) {
     const [stroke, fill] = GROUP_KIND[g.kind] || GROUP_KIND.region;
@@ -177,7 +202,7 @@ function renderArchitecture(spec) {
   const edgeLabels = [];
   for (const e of lanes) {
     out.push(`<path d="M${r(e.sx)},${r(e.sy)} V${r(e.laneY)} H${r(e.tx)} V${r(e.ty)}" stroke="${color(e)}"${e.style === 'dashed' ? ' class="edge dashed"' : ' class="edge"'} marker-end="url(#f-${e.tone || 'gray'})"/>`);
-    if (e.label) edgeLabels.push(labelOn((e.sx + e.tx) / 2, e.laneY - 8, e.label, textW(e.label, 11)));
+    if (e.label) edgeLabels.push(putLabel((e.sx + e.tx) / 2, e.laneY - 8, e.label, textW(e.label, 11)));
   }
   for (const e of adj) {
     const s = pos.get(e.from), t = pos.get(e.to);
@@ -185,7 +210,8 @@ function renderArchitecture(spec) {
       const x = s.x + s.w / 2;
       const [y0, y1] = s.cy < t.cy ? [s.y + s.h, t.y] : [s.y, t.y + t.h];
       out.push(`<path d="M${r(x)},${r(y0)} V${r(y1)}" stroke="${color(e)}"${e.style === 'dashed' ? ' class="edge dashed"' : ' class="edge"'} marker-end="url(#f-${e.tone || 'gray'})"/>`);
-      if (e.label) edgeLabels.push(labelOn(x, (y0 + y1) / 2, e.label, textW(e.label, 11)));
+      // Beside the line next to the source end: clear of a group label above the target.
+      if (e.label) edgeLabels.push(putLabel(x, s.cy < t.cy ? y0 + 12 : y1 - 12, e.label, textW(e.label, 11), true));
       continue;
     }
     const sx = e.fwd ? s.x + s.w : s.x, tx = e.fwd ? t.x : t.x + t.w;
@@ -196,10 +222,16 @@ function renderArchitecture(spec) {
       const seg = w + 12 <= first ? [sx, trunk] : w + 12 <= last ? [trunk, tx] : null;
       if (!seg) issues.push(`label "${e.label}" (${Math.ceil(w)}px) does not fit on its segments (${Math.ceil(first)} / ${Math.ceil(last)}px)`);
       const [a, b] = seg || [sx, trunk];
-      edgeLabels.push(labelOn((a + b) / 2, e.fwd ? e.sy - 8 : e.ty - 8, e.label, w));
+      edgeLabels.push(putLabel((a + b) / 2, e.fwd ? e.sy - 8 : e.ty - 8, e.label, w));
     }
   }
   out.push(...edgeLabels);
+  for (const g of groups) {
+    const gx = g.rect.x + 12, gy = g.rect.y + 8, gw = textW(g.label, 11);
+    for (const box of labelBoxes) {
+      if (box.x0 < gx + gw && gx < box.x1 && box.y0 < gy + 13 && gy < box.y1) issues.push(`label "${box.text}" overlaps group label "${g.label}"`);
+    }
+  }
   for (const n of spec.nodes) {
     const p = pos.get(n.id);
     const [fill, stroke] = TYPES[n.type] || TYPES.external;

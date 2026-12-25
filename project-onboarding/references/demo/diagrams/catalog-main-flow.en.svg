@@ -4,6 +4,7 @@ text{font-family:'Segoe UI','PingFang SC','Microsoft YaHei',system-ui,sans-serif
 .t-node{font-size:13px;font-weight:600;text-anchor:middle}
 .t-sub{font-size:11px;font-family:'Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;fill:#6f6a63;text-anchor:middle}
 .t-edge{font-size:11px;font-family:'Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;text-anchor:middle;fill:#6f6a63}
+.t-edge-start{font-size:11px;font-family:'Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;text-anchor:start;fill:#6f6a63}
 .t-group{font-size:11px;font-weight:600}
 .t-legend{font-size:11px;fill:#6f6a63}
 .t-part{font-size:13px;font-weight:600;text-anchor:middle}
