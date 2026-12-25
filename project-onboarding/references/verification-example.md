@@ -17,15 +17,9 @@ python catalog.py export dune --enable-export
 
 ## 架构与技术
 
-```mermaid
-flowchart LR
-    A["终端"] -->|命令与搜索词| B["main 解析参数"]
-    B -->|拒绝未启用的导出| C["错误输出与退出码 2"]
-    B -->|允许执行| D["search 匹配书名"]
-    D -->|读取| E["进程内字典 BOOKS"]
-    D -->|返回匹配项| F["main 格式化结果"]
-    F -->|文本或 JSON| G["标准输出"]
-```
+![架构图](demo/diagrams/catalog-architecture.zh.svg)
+
+图由 [catalog-architecture.zh.json](demo/diagrams/catalog-architecture.zh.json) 经 `scripts/render.mjs` 生成，检查结果为零问题。
 
 以上节点都属于一次本地命令执行。图书数据直接定义在脚本内，导出只写标准输出。
 
@@ -33,6 +27,14 @@ flowchart LR
 | --- | --- | --- | --- |
 | Python | 脚本使用 f-string，语法至少需要 3.6，实测 3.13.7 | 运行命令及匹配标题 | `catalog.py` 中的 `main` 和 `search` |
 | argparse、json | Python 标准库 | 解析参数、拒绝未启用的导出、序列化 | `catalog.py` 中的 `parser.error` 和 `json.dumps` |
+
+## 项目目录树
+
+```text
+catalog.py   整个项目：参数解析、查找和输出，图书数据也定义在这个文件里
+```
+
+示例只有一个文件。真实项目按目录展开，每个目录后跟一句作用。
 
 ## 功能与使用清单
 
@@ -53,6 +55,12 @@ flowchart LR
 | F02 | `references/demo` | `python catalog.py export dune --enable-export` | 输出匹配项 | `{"B01": "Dune"}`，退出码 0 | 开启后通过 |
 
 **覆盖范围**　`main` 注册了两个业务动作，对应两项功能。开关只改变导出条件，未另计功能。内置帮助和无效参数未计入业务清单。四次实测只覆盖表中输入。
+
+## 跟读主流程
+
+![主流程时序图](demo/diagrams/catalog-main-flow.zh.svg)
+
+图由 [catalog-main-flow.zh.json](demo/diagrams/catalog-main-flow.zh.json) 经 `scripts/render.mjs` 生成，检查结果为零问题。
 
 **读代码的顺序**　先看 `main` 如何选择动作，再看 `search` 如何对关键词和标题分别使用 `casefold()`，最后看 `BOOKS` 与输出分支。若要修改匹配规则，关注两项功能共用的 `search`，改动后同时复测检索与导出。
 

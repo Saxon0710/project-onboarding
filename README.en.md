@@ -1,4 +1,4 @@
-# Project Onboarding v1.1.0
+# Project Onboarding v1.2.0
 
 [简体中文](README.md) · English
 
@@ -65,13 +65,14 @@ If only `python3` is installed, replace `python` with `python3` in the demo comm
 
 By default, the skill writes only the onboarding documents. It follows the repository’s documentation conventions or uses `docs/ONBOARDING.md` with an optional detailed inventory in `docs/FEATURES.md`. Ask for a chat-only reply to skip file creation.
 
-The skill installs dependencies, configures the environment, starts services, builds the project or runs tests only when you explicitly request the corresponding action. Asking how to start the project gets you instructions. Asking to start it does not authorize installing dependencies or changing configuration.
+The skill installs dependencies, configures the environment, starts services, builds the project or runs tests only when you explicitly request the corresponding action. Asking how to start the project gets you instructions. Asking to start it does not authorize installing dependencies or changing configuration. Diagram generation runs one script bundled with the skill, and nothing is installed.
 
-The guide uses Mermaid or text diagrams. The inventory separates availability from evidence and distinguishes expected behavior in the source from observed results.
+The architecture diagram and the main-flow sequence diagram are SVG files from the skill's own renderer. It needs Node 18 or later and no other skill or package, and falls back to Mermaid when Node is missing. The guide also contains a text directory tree with a one-line purpose after each folder. The inventory separates availability from evidence and distinguishes expected behavior in the source from observed results.
 
 | Resource | 中文 | English |
 | --- | --- | --- |
 | Feature inventory | [中文模板](project-onboarding/assets/feature-inventory.md) | [English template](project-onboarding/assets/feature-inventory.en.md) |
 | Catalog onboarding report | [中文报告](project-onboarding/references/verification-example.md) | [English report](project-onboarding/references/verification-example.en.md) |
+| Example diagrams | [架构图](project-onboarding/references/demo/diagrams/catalog-architecture.zh.svg) · [时序图](project-onboarding/references/demo/diagrams/catalog-main-flow.zh.svg) | [Architecture](project-onboarding/references/demo/diagrams/catalog-architecture.en.svg) · [Sequence](project-onboarding/references/demo/diagrams/catalog-main-flow.en.svg) |
 
 Both examples use the same [catalog.py](project-onboarding/references/demo/catalog.py). From its directory, run `python catalog.py find dune` and look for `B01 Dune`.

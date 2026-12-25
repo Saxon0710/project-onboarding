@@ -17,15 +17,9 @@ python catalog.py export dune --enable-export
 
 ## Architecture and stack
 
-```mermaid
-flowchart LR
-    A["Terminal"] -->|Action and search term| B["main parses arguments"]
-    B -->|Export disabled| C["Standard error and exit code 2"]
-    B -->|Allowed| D["search matches titles"]
-    D -->|Reads| E["In-memory BOOKS dictionary"]
-    D -->|Returns matches| F["main formats the result"]
-    F -->|Text or JSON| G["Standard output"]
-```
+![Architecture diagram](demo/diagrams/catalog-architecture.en.svg)
+
+The diagram is generated from [catalog-architecture.en.json](demo/diagrams/catalog-architecture.en.json) by `scripts/render.mjs` with no issues reported.
 
 All steps run in one local process. The script defines the catalog in memory. Export writes to standard output.
 
@@ -33,6 +27,14 @@ All steps run in one local process. The script defines the catalog in memory. Ex
 | --- | --- | --- | --- |
 | Python | The f-string syntax requires 3.6 or later. Tested on 3.13.7. | Run commands and match titles | `main` and `search` in `catalog.py` |
 | argparse, json | Python standard library | Parse arguments, reject disabled exports and serialize results | `parser.error` and `json.dumps` in `catalog.py` |
+
+## Directory tree
+
+```text
+catalog.py   The whole project: argument parsing, matching and output. The book data lives here too.
+```
+
+This example has a single file. A real project expands by folder, with a one-line purpose after each one.
 
 ## Feature inventory and usage guide
 
@@ -53,6 +55,12 @@ Tested on Windows with Python 3.13.7.
 | F02 | `references/demo` | `python catalog.py export dune --enable-export` | Matching records as JSON | `{"B01": "Dune"}`, exit code 0 | Enabled export passed |
 
 **Coverage** — The two actions registered in `main` represent two features. The flag changes the export condition. Built-in help and invalid arguments are outside the inventory. The four runs cover only the inputs shown.
+
+## Follow the main flow
+
+![Sequence diagram](demo/diagrams/catalog-main-flow.en.svg)
+
+The diagram is generated from [catalog-main-flow.en.json](demo/diagrams/catalog-main-flow.en.json) by `scripts/render.mjs` with no issues reported.
 
 **Reading order** — Start at the action selection in `main`. Follow `search` to see how it applies `casefold()` to the search term and each title. Then inspect `BOOKS` and the output branches. After changing the matching logic in `search`, retest both features.
 

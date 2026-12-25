@@ -1,0 +1,23 @@
+{
+  "diagram": "architecture",
+  "title": "本地图书目录 · 架构图",
+  "typeNames": { "external": "外部", "backend": "后端", "security": "校验", "database": "数据" },
+  "nodes": [
+    { "id": "argv",   "type": "external", "label": "命令行参数", "sublabel": "argv",             "layer": 0 },
+    { "id": "main",   "type": "backend",  "label": "main",       "sublabel": "解析参数",         "layer": 1 },
+    { "id": "guard",  "type": "security", "label": "开关检查",   "sublabel": "--enable-export", "layer": 2 },
+    { "id": "search", "type": "backend",  "label": "search",     "sublabel": "匹配书名",         "layer": 2 },
+    { "id": "stdout", "type": "external", "label": "标准输出",   "sublabel": "文本或 JSON",     "layer": 2 },
+    { "id": "stderr", "type": "security", "label": "标准错误",   "sublabel": "退出码 2",        "layer": 3 },
+    { "id": "books",  "type": "database", "label": "BOOKS",      "sublabel": "进程内字典",       "layer": 3 }
+  ],
+  "groups": [],
+  "edges": [
+    { "from": "argv",   "to": "main",   "label": "",               "tone": "gray" },
+    { "from": "main",   "to": "guard",  "label": "export 未开启",  "tone": "red", "style": "dashed" },
+    { "from": "guard",  "to": "stderr", "label": "parser.error",   "tone": "red", "style": "dashed" },
+    { "from": "main",   "to": "search", "label": "允许执行",       "tone": "gray" },
+    { "from": "main",   "to": "stdout", "label": "打印结果",       "tone": "green" },
+    { "from": "search", "to": "books",  "label": "读取",           "tone": "purple" }
+  ]
+}

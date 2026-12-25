@@ -1,0 +1,22 @@
+{
+  "diagram": "architecture",
+  "title": "Local book catalog · Architecture",
+  "nodes": [
+    { "id": "argv",   "type": "external", "label": "Command line", "sublabel": "argv",            "layer": 0 },
+    { "id": "main",   "type": "backend",  "label": "main",        "sublabel": "parses arguments", "layer": 1 },
+    { "id": "guard",  "type": "security", "label": "flag check",  "sublabel": "--enable-export", "layer": 2 },
+    { "id": "search", "type": "backend",  "label": "search",      "sublabel": "matches titles",  "layer": 2 },
+    { "id": "stdout", "type": "external", "label": "stdout",      "sublabel": "text or JSON",    "layer": 2 },
+    { "id": "stderr", "type": "security", "label": "stderr",      "sublabel": "exit code 2",     "layer": 3 },
+    { "id": "books",  "type": "database", "label": "BOOKS",       "sublabel": "in-memory dict",  "layer": 3 }
+  ],
+  "groups": [],
+  "edges": [
+    { "from": "argv",   "to": "main",   "label": "",             "tone": "gray" },
+    { "from": "main",   "to": "guard",  "label": "export",       "tone": "red", "style": "dashed" },
+    { "from": "guard",  "to": "stderr", "label": "parser.error", "tone": "red", "style": "dashed" },
+    { "from": "main",   "to": "search", "label": "allowed",      "tone": "gray" },
+    { "from": "main",   "to": "stdout", "label": "print result", "tone": "green" },
+    { "from": "search", "to": "books",  "label": "read",         "tone": "purple" }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "diagram": "sequence",
+  "title": "Local book catalog · Finding a book",
+  "participants": [
+    { "id": "user",   "type": "external", "label": "User",   "sublabel": "terminal" },
+    { "id": "main",   "type": "backend",  "label": "main",   "sublabel": "parses arguments" },
+    { "id": "search", "type": "backend",  "label": "search", "sublabel": "matches titles" },
+    { "id": "books",  "type": "database", "label": "BOOKS",  "sublabel": "in-memory dict" }
+  ],
+  "messages": [
+    { "from": "user",   "to": "main",   "label": "find dune",       "kind": "sync" },
+    { "from": "main",   "to": "search", "label": "search('dune')",  "kind": "sync" },
+    { "from": "search", "to": "books",  "label": "read BOOKS",      "kind": "sync", "tone": "purple" },
+    { "from": "books",  "to": "search", "label": "two records",     "kind": "return", "tone": "purple" },
+    { "from": "search", "to": "main",   "label": "{'B01': 'Dune'}", "kind": "return" },
+    { "from": "main",   "to": "user",   "label": "B01 Dune",        "kind": "return" }
+  ]
+}

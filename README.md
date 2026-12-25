@@ -1,4 +1,4 @@
-# 新项目快速上手 · Project Onboarding v1.1.0
+# 新项目快速上手 · Project Onboarding v1.2.0
 
 简体中文 · [English](README.en.md)
 
@@ -65,13 +65,14 @@ Codex 不合并同名技能。同一个技能不要同时放进 `~/.codex/skills
 
 默认只写入上手文档，优先沿用仓库的文档目录。没有约定时，指南保存为 `docs/ONBOARDING.md`，详细清单可另存为 `docs/FEATURES.md`。如只需要对话回复，请说明“不写文件”。
 
-除非你明确要求，技能不会安装依赖、配置环境、启动项目或执行构建和测试。询问“如何启动”只会得到步骤说明。要求启动项目也不会自动授权安装依赖或修改配置。
+除非你明确要求，技能不会安装依赖、配置环境、启动项目或执行构建和测试。询问“如何启动”只会得到步骤说明。要求启动项目也不会自动授权安装依赖或修改配置。出图时会运行技能自带的一个脚本，它不需要安装。
 
-指南用 Mermaid 或文本图解释系统。功能清单分别说明开放条件和验证证据，便于区分源码中的预期行为和实际运行结果。
+架构图和主流程时序图是技能自带的渲染器生成的 SVG 矢量图。它不需要其他技能或软件包，需要 Node 18 以上，没有时退回 Mermaid。文档里另有一棵文字目录树，每个目录后跟一句作用。功能清单分别说明开放条件和验证证据，便于区分源码中的预期行为和实际运行结果。
 
 | 材料 | 中文 | English |
 | --- | --- | --- |
 | 功能清单 | [中文模板](project-onboarding/assets/feature-inventory.md) | [English template](project-onboarding/assets/feature-inventory.en.md) |
 | 图书目录上手报告 | [中文报告](project-onboarding/references/verification-example.md) | [English report](project-onboarding/references/verification-example.en.md) |
+| 图表示例 | [架构图](project-onboarding/references/demo/diagrams/catalog-architecture.zh.svg) · [时序图](project-onboarding/references/demo/diagrams/catalog-main-flow.zh.svg) | [Architecture](project-onboarding/references/demo/diagrams/catalog-architecture.en.svg) · [Sequence](project-onboarding/references/demo/diagrams/catalog-main-flow.en.svg) |
 
 两个示例都基于同一份 [catalog.py](project-onboarding/references/demo/catalog.py)。进入它的目录后运行 `python catalog.py find dune`，预期输出为 `B01 Dune`。

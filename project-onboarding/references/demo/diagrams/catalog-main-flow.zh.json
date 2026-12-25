@@ -1,0 +1,18 @@
+{
+  "diagram": "sequence",
+  "title": "本地图书目录 · 查找图书的主流程",
+  "participants": [
+    { "id": "user",   "type": "external", "label": "用户",   "sublabel": "终端" },
+    { "id": "main",   "type": "backend",  "label": "main",   "sublabel": "解析参数" },
+    { "id": "search", "type": "backend",  "label": "search", "sublabel": "匹配书名" },
+    { "id": "books",  "type": "database", "label": "BOOKS",  "sublabel": "进程内字典" }
+  ],
+  "messages": [
+    { "from": "user",   "to": "main",   "label": "find dune",       "kind": "sync" },
+    { "from": "main",   "to": "search", "label": "search('dune')",  "kind": "sync" },
+    { "from": "search", "to": "books",  "label": "读取 BOOKS",      "kind": "sync", "tone": "purple" },
+    { "from": "books",  "to": "search", "label": "两条记录",        "kind": "return", "tone": "purple" },
+    { "from": "search", "to": "main",   "label": "{'B01': 'Dune'}", "kind": "return" },
+    { "from": "main",   "to": "user",   "label": "B01 Dune",        "kind": "return" }
+  ]
+}
